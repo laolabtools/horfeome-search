@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<!-- v2: hORFeome 7.1 / 8.1 / 9.1 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>hORFeome 7.1 / 8.1 / 9.1 clone search engine</title>
+<style>
+:root{
+  --ink:#16191d; --mute:#6b7280; --line:#e3e6ea; --bg:#ffffff; --panel:#f7f8fa;
+  --l0:#1f5fa9; --l1:#a2754f; --l2:#1b7f86; --ok:#1f7a4d; --warn:#b06a00; --off:#9aa0a6;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+     color:var(--ink);background:var(--bg)}
+header{padding:18px 24px 10px;border-bottom:1px solid var(--line)}
+h1{margin:0 0 2px;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:12px}
+.wrap{max-width:1020px;margin:0 auto;padding:0 24px 64px}
+.searchbar{position:sticky;top:0;background:var(--bg);padding:16px 0 10px;z-index:5;border-bottom:1px solid var(--line)}
+#q{width:100%;padding:11px 13px;font-size:15px;border:1px solid #c8ccd2;border-radius:7px;outline:none}
+#q:focus{border-color:var(--l71);box-shadow:0 0 0 3px rgba(31,95,169,.12)}
+.hint{color:var(--mute);font-size:12px;margin-top:6px}
+#sugg{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--line);border-radius:7px;overflow:hidden;display:none}
+#sugg li{padding:7px 12px;cursor:pointer;border-bottom:1px solid #f0f2f4;font-size:13px}
+#sugg li:last-child{border-bottom:none}
+#sugg li:hover,#sugg li.on{background:var(--panel)}
+#sugg .s{font-weight:600}#sugg .d{color:var(--mute)}
+.card{border:1px solid var(--line);border-radius:9px;margin-top:18px;overflow:hidden}
+.card h2{margin:0;padding:13px 16px 11px;font-size:16px;font-weight:600;border-bottom:1px solid var(--line);
+         background:var(--panel)}
+.card h2 .desc{font-weight:400;color:var(--mute);font-size:13px;display:block;margin-top:2px}
+.meta{padding:10px 16px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line)}
+.meta b{color:var(--ink);font-weight:500}
+.meta a{color:var(--l71);text-decoration:none}.meta a:hover{text-decoration:underline}
+.avail{display:flex;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pill{border:1px solid var(--line);border-radius:7px;padding:8px 13px;min-width:190px;background:#fff}
+.pill .lab{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.pill .ans{font-size:15px;font-weight:600;margin-top:1px}
+.pill.y0 .ans{color:var(--l0)}.pill.y1 .ans{color:var(--l1)}.pill.y2 .ans{color:var(--l2)}
+.pill.no .ans{color:var(--off)}
+.fn{padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px}
+.fn .lab{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.clone{padding:14px 16px;border-bottom:1px solid var(--line)}
+.clone:last-child{border-bottom:none}
+.ctop{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px;color:#fff}
+.b0{background:var(--l0)}.b1{background:var(--l1)}.b2{background:var(--l2)}
+.cid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;font-weight:600}
+.tag{font-size:11px;padding:2px 7px;border-radius:4px;border:1px solid var(--line);color:var(--mute)}
+.tag.full{border-color:#bcdccb;background:#eef7f1;color:var(--ok)}
+.tag.part{border-color:#eddbb8;background:#fdf6e9;color:var(--warn)}
+.tag.unk{border-color:var(--line);background:#f3f4f6;color:var(--off)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px 16px;margin-top:9px;font-size:12px}
+.cgrid div span{color:var(--mute)}
+.region{margin-top:11px;font-size:12px}
+.track{position:relative;height:17px;background:#eef0f3;border-radius:3px;margin-top:5px;overflow:hidden}
+.sp{position:absolute;top:0;bottom:0;opacity:.85}
+.sp0{background:var(--l0)}.sp1{background:var(--l1)}.sp2{background:var(--l2)}
+.doms{position:relative;height:9px;margin-top:2px}
+.dom{position:absolute;top:0;height:7px;border-radius:2px}
+.dom.c{background:#2f7fc9}.dom.p{background:#d79a2b}.dom.a{background:#c8ccd2}
+.scale{display:flex;justify-content:space-between;color:var(--mute);font-size:10px;margin-top:1px}
+.domlist{margin-top:7px;font-size:12px}
+.domlist span{color:var(--mute)}
+.acts{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+button.mini{font:inherit;font-size:12px;padding:4px 10px;border:1px solid #c8ccd2;background:#fff;
+            border-radius:5px;cursor:pointer}
+button.mini:hover{background:var(--panel)}
+pre.seq{display:none;margin:9px 0 0;padding:9px;background:var(--panel);border:1px solid var(--line);
+        border-radius:5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;
+        white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto}
+table.batch{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+table.batch th,table.batch td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--line)}
+table.batch th{background:var(--panel);font-weight:600;font-size:11px;text-transform:uppercase;
+               letter-spacing:.04em;color:var(--mute)}
+table.batch td.y0{color:var(--l0);font-weight:600}table.batch td.y1{color:var(--l1);font-weight:600}
+table.batch td.y2{color:var(--l2);font-weight:600}
+table.batch td.n{color:var(--off)}
+.none{padding:22px 16px;color:var(--mute)}
+footer{border-top:1px solid var(--line);margin-top:28px;padding:14px 0;color:var(--mute);font-size:11.5px}
+#boot{padding:40px 24px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <h1>hORFeome 7.1 / 8.1 / 9.1 clone search engine</h1>
+  <div class="sub" id="hdrsub">loading index&hellip;</div>
+</header>
+<div class="wrap">
+  <div id="boot">Decompressing the embedded index&hellip;</div>
+  <div id="app" style="display:none">
+    <div class="searchbar">
+      <input id="q" placeholder="Gene symbol, alias, Entrez ID, Ensembl ID, UniProt, ORF ID, clone ID or plate@well" autocomplete="off" spellcheck="false">
+      <ul id="sugg"></ul>
+      <div class="hint">Paste several identifiers separated by commas or newlines for a presence table.</div>
+    </div>
+    <div id="out"></div>
+  </div>
+  <footer id="foot"></footer>
+</div>
+
+<script id="payload" type="application/octet-stream">__PAYLOAD__</script>

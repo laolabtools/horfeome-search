@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>hORFeome 7.1 / 8.1 / 9.1 clone search engine</title>
+<style>
+body{margin:0;font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+     color:#16191d;background:#fff}
+.wrap{max-width:840px;margin:0 auto;padding:40px 24px 72px}
+h1{font-size:25px;font-weight:600;letter-spacing:-.015em;margin:0 0 6px}
+.sub{color:#6b7280;font-size:14px;margin-bottom:26px}
+a{color:#1f5fa9}
+.cta{display:inline-block;background:#1f5fa9;color:#fff;text-decoration:none;font-weight:600;
+     padding:12px 22px;border-radius:8px;font-size:16px}
+.cta:hover{background:#19518f}
+.note{color:#6b7280;font-size:13px;margin-top:9px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:10px 0 24px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #e3e6ea}
+th{background:#f7f8fa;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:#6b7280}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+h2{font-size:17px;font-weight:600;margin:32px 0 8px}
+img{max-width:100%;height:auto;border:1px solid #e3e6ea;border-radius:6px}
+ul{padding-left:20px}
+code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:13px}
+figcaption{color:#6b7280;font-size:12.5px;margin-top:7px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>hORFeome 7.1 / 8.1 / 9.1 clone search engine</h1>
+  <div class="sub">Search the CCSB human ORFeome collections by gene symbol, alias, Entrez ID,
+    Ensembl ID, UniProt accession, ORF ID, clone ID or plate.</div>
+
+  <a class="cta" href="orfeome_search.html">Open the search engine &rarr;</a>
+  <div class="note">Single self-contained page, 20 MB — the whole index is embedded, so it takes a
+    moment to load and then runs entirely in your browser, offline. You can also
+    <a href="https://github.com/linjianglao/horfeome-search/raw/main/orfeome_search.html">download it</a>
+    and open it from disk.</div>
+
+  <h2>What a result tells you</h2>
+  <ul>
+    <li><b>Whether the gene is in the library</b> — answered separately for 7.1, 8.1 and 9.1, with
+      clone counts. A gene in none of them gets an explicit answer, not an empty page.</li>
+    <li><b>Full-length or partial</b> — per clone, with N-terminal / C-terminal / internal
+      distinguished.</li>
+    <li><b>Which part is expressed</b> — the residue range on the reference protein, drawn as a
+      coverage bar with UniProt domains overlaid, naming the exact accession it was measured
+      against.</li>
+    <li><b>Gene function</b> — the UniProtKB annotation, with links to NCBI Gene, Ensembl, HGNC and
+      UniProt.</li>
+    <li><b>Where the clone is</b> — plate and well, selection marker, and the Gateway
+      destination-vector positions where 9.1 provides them.</li>
+    <li><b>The sequence</b> — insert DNA and encoded protein, downloadable as FASTA.</li>
+  </ul>
+
+  <h2>Contents</h2>
+  <table>
+    <thead><tr><th>release</th><th class="num">clone wells</th><th class="num">genes</th><th>source</th></tr></thead>
+    <tbody>
+      <tr><td>hORFeome 7.1</td><td class="num">19,239</td><td class="num">15,636</td><td><code>human_orfeome71</code> (2010-04-09)</td></tr>
+      <tr><td>hORFeome 8.1</td><td class="num">12,680</td><td class="num">11,415</td><td><code>horf81_cloneInfo20120427.fa</code> (2012-04-27)</td></tr>
+      <tr><td>hORFeome 9.1</td><td class="num">18,419</td><td class="num">17,943</td><td>annotation table + plate map (2016)</td></tr>
+    </tbody>
+  </table>
+  <p>18,354 genes are represented across the three releases, and 40,152 of the 50,338 clone wells
+     (80%) encode the complete reference protein.</p>
+
+  <h2>Two things to know before you use it</h2>
+  <p><b>ORF_ID is the only cross-release key.</b> Clone IDs never overlap — 7.1 plates are numbered
+     1xxxx/7xxxx, 8.1 plates 81xxx, 9.1 plates <code>GDEh*</code>. Every one of the 15,419 ORF IDs
+     shared between 9.1 and 7.1/8.1 has a byte-identical CDS.</p>
+  <p><b>The releases disagree about the stop codon.</b> 7.1 and 8.1 inserts include it; the 9.1
+     <code>cds</code> field does not. The encoded peptide is <code>len/3 − 1</code> residues for
+     7.1/8.1 but <code>len/3</code> for 9.1, so mixing the conventions shifts every peptide length
+     by one residue. Downloaded FASTA is labelled <code>incl_stop</code> or <code>no_stop</code>.</p>
+
+  <figure>
+    <img src="library_overview.png" alt="Coverage-call composition per release, insert-length
+      distributions, and gene coverage by release combination">
+    <figcaption>Left: how clone inserts map onto their reference proteins. Middle: insert-length
+      distributions. Right: genes by which releases contain them.</figcaption>
+  </figure>
+
+  <h2>Method and caveats</h2>
+  <p>Full-length calls come from translating each insert and aligning it to a reference protein,
+     preferring the specific UniProt isoform named in the 9.1 annotation. Read
+     <a href="README.md">README.md</a> for the reference-selection tiers and the caveats, and
+     <a href="parse_qc.md">parse_qc.md</a> for the parse audit of all three releases.</p>
+  <p class="note">Clone data from the CCSB hORFeome distribution (horfdb.dfci.harvard.edu);
+     annotation from NCBI Gene, UniProtKB/Swiss-Prot and RefSeq MANE Select. Not affiliated with
+     CCSB or Dana-Farber.</p>
+</div>
+</body>
+</html>
