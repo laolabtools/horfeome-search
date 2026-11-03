@@ -1,6 +1,6 @@
 # hORFeome 7.1 / 8.1 / 9.1 clone search engine
 
-**[→ Open the search engine](https://linjianglao.github.io/horfeome-search/)**
+**[→ Open the search engine](https://lao-labtools.org/orfeome-search/)**
 
 A single self-contained HTML page that searches the CCSB human ORFeome collections (releases 7.1,
 8.1 and 9.1) by gene symbol, alias, Entrez ID, Ensembl ID, UniProt accession, ORF ID, clone ID or
