@@ -141,6 +141,7 @@ UniProt domain coordinates are defined on canonical sequences, so the domain ove
 | `coverage_summary.csv` | the call-distribution table |
 | `parse_qc.md` | parse audit for all three releases |
 | `library_overview.png` | coverage calls, insert lengths and gene coverage by release |
+| `DATA-NOTICES.md` | attribution and licence terms of the data sources, including UniProt's copyright statement |
 | `src/app_shell.html`, `src/app.js` | the page's own source, with the index payload factored out |
 
 ## Building from source
@@ -186,7 +187,7 @@ Please use **[GitHub Issues](https://github.com/laolabtools/horfeome-search/issu
 
 In plain terms (the licence text is what counts): you may use, copy, modify and share this software for research, teaching, study and any other non-commercial purpose, including at universities, hospitals, non-profit research institutes and government laboratories. **Commercial use**, such as use by or for a company, in industry R&D, contract research or a paid service, is not covered and needs a separate licence; to ask about one, open an issue in this repository.
 
-**Data.** The embedded index and the CSV tables are derived from the hORFeome releases (CCSB/DFCI), NCBI Gene, HGNC, RefSeq MANE and UniProt, and remain subject to their providers' terms. UniProt content is under [CC BY 4.0](https://www.uniprot.org/help/license). The PolyForm licence covers the software and the curation done here (the joined index, the full-length calls and the QC), not the underlying public data. To obtain clones, contact the distributors listed on the [hORFeome site](https://horfdb.dfci.harvard.edu).
+**Data.** The embedded index and the CSV tables are derived from the hORFeome releases (CCSB/DFCI), NCBI Gene, HGNC, RefSeq MANE and UniProtKB, and remain under their providers' terms. UniProt-derived content is © UniProt Consortium under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Full attributions and UniProt's required copyright statement are in [DATA-NOTICES.md](DATA-NOTICES.md), and a short attribution is shown at the foot of the search page. The PolyForm licence covers the software and the curation done here (the joined index, the full-length calls and the QC), not the underlying public data. To obtain clones, contact the distributors listed on the [hORFeome site](https://horfdb.dfci.harvard.edu)
 
 ## Disclaimer
 
