@@ -160,16 +160,6 @@ Please use **[GitHub Issues](https://github.com/laolabtools/horfeome-search/issu
 - your browser and operating system;
 - a screenshot, and if you can, the identifiers you searched so the problem can be reproduced (remove anything confidential first).
 
-If you would rather not post publicly, email [contact@lao-labtools.org](mailto:contact@lao-labtools.org).
-
-## Citing
-
-If this tool contributed to published work, please cite it as:
-
-> Lao L. *hORFeome Clone Search: a unified search of the human ORFeome 7.1, 8.1 and 9.1 collections*. 2026. https://github.com/laolabtools/horfeome-search
-
-Please also cite the methods and resources it is built on (listed below), above all the ORFeome papers below, which describe the clone collections themselves.
-
 ## Acknowledgements and references
 
 **The clone collections.** All clone, plate and sequence information comes from the Center for Cancer Systems Biology (CCSB) at Dana-Farber Cancer Institute and the ORFeome collaborations, distributed through the [hORFeome database](https://horfdb.dfci.harvard.edu). This tool only re-indexes and re-annotates their data.
@@ -194,7 +184,7 @@ Please also cite the methods and resources it is built on (listed below), above 
 
 **Free for academic and other non-commercial use** under the [PolyForm Noncommercial License 1.0.0](LICENSE).
 
-In plain terms (the licence text is what counts): you may use, copy, modify and share this software for research, teaching, study and any other non-commercial purpose, including at universities, hospitals, non-profit research institutes and government laboratories. **Commercial use**, such as use by or for a company, in industry R&D, contract research or a paid service, is not covered and needs a separate licence. Contact [contact@lao-labtools.org](mailto:contact@lao-labtools.org).
+In plain terms (the licence text is what counts): you may use, copy, modify and share this software for research, teaching, study and any other non-commercial purpose, including at universities, hospitals, non-profit research institutes and government laboratories. **Commercial use**, such as use by or for a company, in industry R&D, contract research or a paid service, is not covered and needs a separate licence; to ask about one, open an issue in this repository.
 
 **Data.** The embedded index and the CSV tables are derived from the hORFeome releases (CCSB/DFCI), NCBI Gene, HGNC, RefSeq MANE and UniProt, and remain subject to their providers' terms. UniProt content is under [CC BY 4.0](https://www.uniprot.org/help/license). The PolyForm licence covers the software and the curation done here (the joined index, the full-length calls and the QC), not the underlying public data. To obtain clones, contact the distributors listed on the [hORFeome site](https://horfdb.dfci.harvard.edu).
 
