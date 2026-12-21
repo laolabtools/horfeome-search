@@ -50,8 +50,8 @@ Paste several identifiers separated by commas or newlines to get a **presence ta
 ### What a result tells you
 
 1. **Is the gene in the library.** This is answered separately for 7.1, 8.1 and 9.1, with clone counts. A valid gene that is in none of them gets an explicit "Not in this release" answer rather than an empty page. If the locus is non-coding or a pseudogene, the card says so.
-2. **Full-length or not**, per clone: full-length ORF; partial (N-terminal, C-terminal or internal part only); divergent from the reference; or no reference protein.
-3. **Which part is expressed.** The aligned residue range on the reference protein ("aa 1–110 of 3,056") is drawn as a coverage bar with UniProt domains overlaid (fully encoded, partly encoded or absent), and the domain names are listed. Each clone names the exact accession its region is measured against.
+2. **Full-length or not**, per clone, always judged against the gene's **full-length UniProt canonical protein**: full-length ORF; partial (N-terminal, C-terminal or internal part only, or spanning N- to C-terminus with an internal region missing); divergent from the reference; or no reference protein. When the insert exactly encodes a shorter annotated isoform, the card says so ("matches UniProt isoform Q495Y8-2 in full (258 aa)").
+3. **Which part is expressed.** The residue range on the full-length protein ("aa 1–110 of 3,056", or split ranges such as "aa 1–107 + 224–451 of 451" where a clone skips an internal region) is drawn as a coverage bar with UniProt domains overlaid (fully encoded, partly encoded or absent), and the domain names are listed.
 4. **Gene function:** the UniProtKB function annotation, with protein name, locus, and links to NCBI Gene, Ensembl, HGNC and UniProt.
 5. **The sequence:** insert DNA and encoded protein, viewable inline and downloadable as FASTA.
 6. **Where the clone physically is:** plate and well, selection marker (9.1), and the Gateway destination-vector positions (DB / AD / AD-2µ / AD-2µ-C) where 9.1 provides them.
@@ -93,34 +93,31 @@ The app stores one stop-free CDS per ORF and re-appends each clone's own stop co
 
 ## How the full-length call is made
 
-Each clone's insert is translated in frame 1 and compared with a reference protein, chosen in three tiers:
+Each clone's insert is translated in frame 1 and compared with the gene's **UniProtKB/Swiss-Prot canonical protein** (20,429 reviewed human entries, downloaded 2026-12-21), so "full-length" and "aa X–Y of N" always refer to the gene's full-length protein. 48,080 clone wells have such a reference; the rest keep their earlier reference (RefSeq MANE Select v1.5) or have none.
 
-1. the specific UniProt **isoform** named in the 9.1 annotation, where available (39,037 clone wells, including 6,691 on a non-canonical isoform);
-2. otherwise, the gene's canonical reviewed UniProt entry;
-3. otherwise, RefSeq MANE Select v1.5.
+Comparisons resolve by exact peptide containment where possible, and otherwise by local Smith–Waterman alignment (BLOSUM62, gap open −11, extend −1). Identity counts substitutions only; a deletion of ≥5 residues in the alignment splits the encoded region into segments.
 
-Comparisons resolve by exact peptide containment where possible, and otherwise by local Smith–Waterman alignment (BLOSUM62, gap open −11, extend −1).
-
-A clone is **full-length** when the aligned span starts at residue 1–2, ends within 2 residues of the C-terminus, and covers ≥98% of the protein. Otherwise it is an N-terminal, C-terminal or internal fragment. Clones aligning at <70% identity, or over <70% of their own length, are reported as *divergent from the current reference* rather than forced into a fragment class.
+A clone is **full-length** when its encoded region starts at residue 1–2 and ends within 2 residues of the C-terminus with no internal gap of ≥5 residues (or covers ≥98% of the protein). A clone that reaches both ends but skips an internal stretch is reported as an *internal deletion*. Otherwise it is an N-terminal, C-terminal or internal fragment. Clones aligning at <70% identity, or over <70% of their own length, are reported as *divergent from the current reference* rather than forced into a fragment class.
 
 | call | 7.1 | 8.1 | 9.1 | total |
 |---|---|---|---|---|
-| full-length | 14,787 | 9,828 | 15,537 | 40,152 |
-| C-terminal fragment | 1,822 | 1,154 | 1,180 | 4,156 |
-| N-terminal fragment | 1,169 | 694 | 572 | 2,435 |
-| no reference protein | 737 | 548 | 739 | 2,024 |
-| divergent from current reference | 406 | 259 | 227 | 892 |
-| internal fragment | 311 | 193 | 159 | 663 |
-| no alignment to reference | 7 | 4 | 5 | 16 |
+| full-length | 12,705 | 8,398 | 13,487 | 34,590 |
+| C-terminal fragment | 2,266 | 1,485 | 1,666 | 5,417 |
+| N-terminal fragment | 1,879 | 1,200 | 1,346 | 4,425 |
+| internal deletion | 797 | 484 | 631 | 1,912 |
+| internal fragment | 407 | 270 | 261 | 938 |
+| divergent from current reference | 455 | 300 | 290 | 1,045 |
+| no reference protein | 730 | 543 | 738 | 2,011 |
 
-40,152 of 50,338 clone wells (80%) encode the complete reference protein.
+34,590 of 50,338 clone wells (69%) encode the complete canonical protein.
 
-**Two caveats on reading these calls.**
+**Change on 2026-12-21.** Earlier versions measured each clone against the UniProt isoform named in the 9.1 annotation, so a clone encoding a shorter isoform was called full-length against that isoform. For example, SPDYE2 ORF 52788 (isoform Q495Y8-2, 258 aa) was shown as "aa 1–258 of 258". Every clone is now measured against the canonical protein instead. ORF 52788 now reads "aa 145–402 of 402", and only the two new 9.1 SPDYE2 clones are full-length. The isoform match is kept as a note on the card and in the `isoform_match` column (5,914 clone wells). The old start-and-end rule also missed clones that skip an internal stretch (for example, a TUBA1B clone lacking aa 108–223); these are now called *internal deletion*.
 
-- **Divergent clones.** The clones were built between 2010 and 2016 against the reference proteome of the day, so a *divergent* call (892 clones, 1.8%) usually means the reference has been revised since, not that the clone is bad. Identity and span are shown so you can judge.
-- **No reference protein.** 2,024 clones have no current reference protein because the locus has since been reclassified as non-coding. They are still real physical wells and remain searchable.
+**Caveats on reading these calls.**
 
-UniProt domain coordinates are defined on canonical sequences, so the domain overlay is **suppressed** for clones measured against a non-canonical isoform. Those cards say so rather than drawing domains at coordinates that do not apply.
+- **Divergent clones.** The clones were built between 2010 and 2016 against the reference proteome of the day, so a *divergent* call (1,045 clones, 2.1%) usually means the reference has been revised since, not that the clone is bad. Identity and span are shown so you can judge.
+- **No reference protein.** 2,011 clones have no current reference protein, mostly because the locus has since been reclassified as non-coding. They are still real physical wells and remain searchable.
+- **Canonical is not always longest.** UniProt's canonical isoform is usually, but not always, the longest one.
 
 ## Limitations
 
@@ -136,7 +133,7 @@ UniProt domain coordinates are defined on canonical sequences, so the domain ove
 |---|---|
 | `orfeome_search.html` | **the search engine**: self-contained, 20 MB, works offline |
 | `index.html` | landing page for GitHub Pages |
-| `orfeome_clone_index.csv.gz` | one row per clone well (50,338 × 42); read with `pd.read_csv(..., compression='gzip')` |
+| `orfeome_clone_index.csv.gz` | one row per clone well (50,338 × 44); read with `pd.read_csv(..., compression='gzip')` |
 | `orfeome_gene_presence.csv.gz` | one row per gene (21,316) with per-release presence |
 | `coverage_summary.csv` | the call-distribution table |
 | `parse_qc.md` | parse audit for all three releases |
@@ -171,7 +168,7 @@ Please use **[GitHub Issues](https://github.com/laolabtools/horfeome-search/issu
 
 **Annotation sources.**
 - NCBI Gene (`Homo_sapiens.gene_info`, `gene_history`): Brown GR *et al.* Gene: a gene-centered information resource at NCBI. *Nucleic Acids Res* 43, D36–D42 (2015). [doi:10.1093/nar/gku1055](https://doi.org/10.1093/nar/gku1055). Symbols, aliases, descriptions, gene type, locus, cross-references and forward-mapping of retired IDs.
-- UniProtKB/Swiss-Prot human reviewed entries, including isoforms: The UniProt Consortium. UniProt: the Universal Protein Knowledgebase in 2025. *Nucleic Acids Res* 53, D609–D617 (2025). [doi:10.1093/nar/gkae1010](https://doi.org/10.1093/nar/gkae1010). Reference proteins, protein names, function text and domain features, under [CC BY 4.0](https://www.uniprot.org/help/license).
+- UniProtKB/Swiss-Prot human reviewed entries: The UniProt Consortium. UniProt: the Universal Protein Knowledgebase in 2025. *Nucleic Acids Res* 53, D609–D617 (2025). [doi:10.1093/nar/gkae1010](https://doi.org/10.1093/nar/gkae1010). Canonical full-length reference proteins and domain features (download of 2026-12-21), protein names and function text, under [CC BY 4.0](https://www.uniprot.org/help/license). The isoform each ORF encodes comes from the hORFeome 9.1 annotation.
 - RefSeq MANE Select v1.5: Morales J *et al.* A joint NCBI and EMBL-EBI transcript set for clinical genomics and research. *Nature* 604, 310–315 (2022). [doi:10.1038/s41586-022-04558-8](https://doi.org/10.1038/s41586-022-04558-8). The fallback reference protein.
 - HGNC: Seal RL *et al.* Genenames.org: the HGNC resources in 2023. *Nucleic Acids Res* 51, D1003–D1009 (2023). Gene symbols and HGNC IDs.
 

@@ -1,8 +1,9 @@
 call,7.1,8.1,9.1,total
-full-length,14787,9828,15537,40152
-C-terminal fragment,1822,1154,1180,4156
-N-terminal fragment,1169,694,572,2435
-no reference protein,737,548,739,2024
-divergent from current reference,406,259,227,892
-internal fragment,311,193,159,663
-no alignment to reference,7,4,5,16
+full-length,12705,8398,13487,34590
+C-terminal fragment,2266,1485,1666,5417
+N-terminal fragment,1879,1200,1346,4425
+internal deletion,797,484,631,1912
+internal fragment,407,270,261,938
+divergent from current reference,455,300,290,1045
+no reference protein,730,543,738,2011
+total,19239,12680,18419,50338

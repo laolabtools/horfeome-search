@@ -3,11 +3,12 @@ const CALLTAG = {
  'C-terminal fragment':['part','partial — C-terminal part only'],
  'N-terminal fragment':['part','partial — N-terminal part only'],
  'internal fragment':['part','partial — internal part only'],
+ 'internal deletion':['part','partial — spans N- to C-terminus, internal region missing'],
  'divergent from current reference':['unk','divergent from current reference'],
  'no alignment to reference':['unk','no alignment to reference'],
  'no reference protein':['unk','no current reference protein']
 };
-const RANK = {'full-length':0,'C-terminal fragment':1,'N-terminal fragment':1,'internal fragment':2,
+const RANK = {'full-length':0,'internal deletion':1,'C-terminal fragment':1,'N-terminal fragment':1,'internal fragment':2,
               'divergent from current reference':3,'no alignment to reference':4,'no reference protein':5};
 const STATUS = ['','sequence-verified (perfect match)','sequence-verified (1 non-synonymous mutation)'];
 const ORFCLASS = {pcORF:'protein-coding ORF', npcORF:'non-protein-coding ORF',
@@ -15,7 +16,8 @@ const ORFCLASS = {pcORF:'protein-coding ORF', npcORF:'non-protein-coding ORF',
 // clone record layout
 const C_LIB=0, C_ID=1, C_ORF=2, C_STAT=3, C_ILEN=4, C_PLEN=5, C_RS=6, C_RE=7, C_IDENT=8,
       C_CALL=9, C_NMM=10, C_SEQ=11, C_STOP=12, C_TMPL=13, C_DC=14, C_DP=15, C_DA=16,
-      C_RLEN=17, C_RACC=18, C_RSRC=19, C_CLASS=20, C_ABX=21, C_DEST=22, C_FLAGS=23;
+      C_RLEN=17, C_RACC=18, C_RSRC=19, C_CLASS=20, C_ABX=21, C_DEST=22, C_FLAGS=23,
+      C_ISO=24, C_SEGS=25, C_ENC=26;
 const F_STOP=1, F_PREMATURE=2, F_DOMAINS=4;
 // gene record layout
 const G_E=0, G_SYM=1, G_SYN=2, G_DESC=3, G_TYPE=4, G_CHR=5, G_LOC=6, G_ENS=7, G_HGNC=8,
@@ -67,7 +69,8 @@ function buildIndex(){
 function clonesOf(gi){ return D.g2c[String(D.genes[gi][G_E])]||[]; }
 function perLib(cl){ return LIBN.map((_,li)=>cl.filter(i=>D.clones[i][C_LIB]===li)); }
 function bestOf(cl){ return cl.slice().sort((a,b)=>
-  RANK[callOf(D.clones[a])]-RANK[callOf(D.clones[b])] || D.clones[a][C_LIB]-D.clones[b][C_LIB])[0]; }
+  RANK[callOf(D.clones[a])]-RANK[callOf(D.clones[b])] || encOf(D.clones[b])-encOf(D.clones[a]) ||
+  D.clones[a][C_LIB]-D.clones[b][C_LIB])[0]; }
 
 // ---- resolution ---------------------------------------------------------
 function resolve(raw){
@@ -93,17 +96,21 @@ function resolve(raw){
 }
 
 // ---- rendering ----------------------------------------------------------
+function segsOf(c){ return c[C_SEGS] || (c[C_RS]>0 ? [[c[C_RS],c[C_RE]]] : []); }
+function encOf(c){ return c[C_ENC]!=null ? c[C_ENC] : (c[C_RE]-c[C_RS]+1); }
+function regionTxt(c){ return 'aa '+segsOf(c).map(s=>fmt(s[0])+'–'+fmt(s[1])).join(' + ')+' of '+fmt(c[C_RLEN]); }
+function covd(s,e,segs){ return segs.reduce((n,[a,b])=>n+Math.max(0,Math.min(e,b)-Math.max(s,a)+1),0); }
 function covBar(c){
   const rs=c[C_RS], re=c[C_RE], rl=c[C_RLEN];
   if(rs<0||rl<0) return '';
-  return `<div class="track"><div class="sp sp${c[C_LIB]}" style="left:${((rs-1)/rl*100).toFixed(3)}%;`+
-         `width:${((re-rs+1)/rl*100).toFixed(3)}%"></div></div>`;
+  return `<div class="track">`+segsOf(c).map(([s,e])=>`<div class="sp sp${c[C_LIB]}" style="left:${((s-1)/rl*100).toFixed(3)}%;`+
+         `width:${((e-s+1)/rl*100).toFixed(3)}%"></div>`).join('')+`</div>`;
 }
 function domBar(c, doms){
   if(!(c[C_FLAGS]&F_DOMAINS) || !doms.length || c[C_RS]<0) return '';
   const rs=c[C_RS], re=c[C_RE], rl=c[C_RLEN];
   return `<div class="doms">`+doms.map(d=>{
-    const cls = (d.s>=rs&&d.e<=re)?'c':((d.s<=re&&d.e>=rs)?'p':'a');
+    const k=covd(d.s,d.e,segsOf(c)), cls = k===d.e-d.s+1?'c':(k>0?'p':'a');
     return `<div class="dom ${cls}" style="left:${((d.s-1)/rl*100).toFixed(3)}%;`+
            `width:${Math.max((d.e-d.s+1)/rl*100,0.4).toFixed(3)}%"></div>`;
   }).join('')+`</div>`;
@@ -121,12 +128,13 @@ function cloneCard(ci, g){
   const lib=LIBN[c[C_LIB]], rl=c[C_RLEN];
   const [plate,well]=String(c[C_ID]).split('@');
   let region='<em>not determined</em>';
-  if(c[C_RS]>0) region=`<b>aa ${fmt(c[C_RS])}–${fmt(c[C_RE])}</b> of ${fmt(rl)}`+
-      ` &nbsp;(${((c[C_RE]-c[C_RS]+1)/rl*100).toFixed(1)}% of the protein)`;
+  if(c[C_RS]>0) region=`<b>${regionTxt(c).replace(/ of [\d,]+$/,'')}</b> of ${fmt(rl)}`+
+      ` &nbsp;(${(encOf(c)/rl*100).toFixed(1)}% of the full-length protein)`;
   else if(callName==='no reference protein')
     region=`no current reference protein${g&&g[G_TYPE]?` — this locus is annotated as ${esc(g[G_TYPE])}`:''}`;
   const refNote = c[C_RACC] ? `<div style="color:var(--mute);font-size:11.5px;margin-top:3px">`+
-      `measured against ${esc(c[C_RACC])}${c[C_RSRC]?` · ${esc(D.meta.ref_sources[c[C_RSRC]])}`:''}`+
+      `measured against full-length ${esc(c[C_RACC])} (${fmt(rl)} aa)${c[C_RSRC]?` · ${esc(D.meta.ref_sources[c[C_RSRC]])}`:''}`+
+      `${c[C_ISO]?` · <b style="color:var(--ink,inherit)">${esc(c[C_ISO])}</b>`:''}`+
       `${(c[C_RS]>0 && !(c[C_FLAGS]&F_DOMAINS) && c[C_RACC].includes('-') && !c[C_RACC].endsWith('-1'))
           ? ' · domain overlay suppressed: UniProt domain coordinates are defined on the canonical sequence, not this isoform' : ''}</div>` : '';
   const domHtml=(c[C_DC]||c[C_DP]||c[C_DA]) ? `<div class="domlist">
@@ -201,7 +209,7 @@ function geneCard(gi, via){
   }).join('');
   const ordered = cl.slice().sort((a,b)=>
     RANK[callOf(D.clones[a])]-RANK[callOf(D.clones[b])] ||
-    D.clones[a][C_LIB]-D.clones[b][C_LIB] ||
+    encOf(D.clones[b])-encOf(D.clones[a]) || D.clones[a][C_LIB]-D.clones[b][C_LIB] ||
     String(D.clones[a][C_ID]).localeCompare(String(D.clones[b][C_ID])));
   const links=[`<a href="https://www.ncbi.nlm.nih.gov/gene/${g[G_E]}" target="_blank">Entrez ${g[G_E]}</a>`];
   if(g[G_ENS]) links.push(`<a href="https://www.ensembl.org/Homo_sapiens/Gene/Summary?g=${esc(g[G_ENS])}" target="_blank">${esc(g[G_ENS])}</a>`);
@@ -237,7 +245,7 @@ function plateTable(ciList, plate){
       <td>${g?`<i>${esc(g[G_SYM])}</i>`:'<span class="n">no gene assignment</span>'}</td>
       <td>${fmt(c[C_ORF])}</td><td>${fmt(c[C_ILEN])} nt</td>
       <td>${esc(CALLTAG[callOf(c)][1])}</td>
-      <td>${c[C_RS]>0?`aa ${fmt(c[C_RS])}–${fmt(c[C_RE])} of ${fmt(c[C_RLEN])}`:'—'}</td></tr>`;
+      <td>${c[C_RS]>0?regionTxt(c):'—'}</td></tr>`;
    }).join('');
   return `<div class="card"><h2>Plate ${esc(plate)} — hORFeome ${esc(lib)}
     <span class="desc">${ciList.length} clone${ciList.length>1?'s':''} on this plate</span></h2>
@@ -257,7 +265,7 @@ function batchTable(terms){
        `${arr.length?arr.length+' clone'+(arr.length>1?'s':''):'no'}</td>`).join('');
     return `<tr><td>${esc(t)}</td><td><i>${esc(g[G_SYM])}</i></td>${cells}
       <td>${bc?esc(CALLTAG[callOf(bc)][1]):'—'}</td>
-      <td>${bc&&bc[C_RS]>0?`aa ${fmt(bc[C_RS])}–${fmt(bc[C_RE])} of ${fmt(bc[C_RLEN])}`:'—'}</td></tr>`;
+      <td>${bc&&bc[C_RS]>0?regionTxt(bc):'—'}</td></tr>`;
   }).join('');
   return `<div class="card"><h2>${terms.length} identifiers<span class="desc">best clone per gene</span></h2>
     <table class="batch"><thead><tr><th>query</th><th>gene</th>
@@ -315,9 +323,10 @@ function suggest(){
     document.getElementById('foot').innerHTML =
       `Clone data: ${LIBN.map(L=>`${L} — ${esc(D.meta.sources[L])}`).join('; ')}.<br>`+
       `Annotation: ${esc(D.meta.annotation)}. Full-length calls are made by translating the `+
-      `distributed insert and aligning it to the reference protein named on each clone, so a clone `+
-      `marked divergent usually reflects reference-sequence revision since the library was built, `+
-      `not a bad clone. This file is self-contained and works offline.`;
+      `distributed insert and aligning it to the gene's full-length UniProt canonical protein (Swiss-Prot), `+
+      `so "aa X–Y of N" always refers to that protein. A clone that encodes a shorter annotated isoform is `+
+      `reported as the part of the full-length protein it covers, with the isoform it matches noted on its card. `+
+      `This file is self-contained and works offline.`;
     const q=document.getElementById('q'); let t=null;
     q.addEventListener('input',()=>{ clearTimeout(t); t=setTimeout(()=>{suggest(); render();},110); });
     q.addEventListener('keydown',e=>{
